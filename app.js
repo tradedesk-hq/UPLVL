@@ -3016,8 +3016,10 @@ function cardToPdf() {
   const data = document.getElementById("journalCanvas").toDataURL("image/png");
   const w = window.open("", "_blank");
   if (!w) { toast("Allow pop-ups to save as PDF"); return; }
-  w.document.write(`<!doctype html><html><head><title>UPLVL Journal</title><style>@page{margin:0}html,body{margin:0;background:#08090C}img{width:100%;display:block}</style></head><body><img src="${data}" onload="setTimeout(function(){window.focus();window.print();},150)"></body></html>`);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>UPLVL Journal</title><style>@page{margin:0}html,body{margin:0;background:#08090C}img{width:100%;display:block}</style></head><body><img src="${data}" alt="UPLVL journal card"></body></html>`);
   w.document.close();
+  w.focus();
+  setTimeout(function () { try { w.print(); } catch (e) {} }, 400); // print from the opener (no inline handler → CSP-safe)
 }
 
 document.getElementById("cardClose").onclick = closeJournalCard;

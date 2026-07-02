@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <!-- Content-Security-Policy: only our own code + the Supabase SDK CDN may run as script.
+       An injected/inline <script> from an attacker is blocked, which neutralizes XSS even
+       if some user text ever slipped through unescaped. Styles/fonts/images/API are pinned
+       to known origins. (Framing is blocked via the X-Frame-Options header on Netlify.) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://qefmkwccljnvrjdipmpp.supabase.co wss://qefmkwccljnvrjdipmpp.supabase.co" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UPLVL</title>
   <meta name="description" content="UPLVL — gamified self-improvement: habits, XP, a Bronze→Unreal rank ladder, streaks and boss fights." />
@@ -416,7 +421,7 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js" integrity="sha384-3wY11tldQ5+yWqAvmTN4XtQvnjoTva0cV15O/O/O5NTtp0ivVopSzLOzsVXWZse9" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="app.js"></script>
   <script src="cloud.js"></script>
 </body>

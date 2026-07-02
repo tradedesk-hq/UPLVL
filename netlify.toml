@@ -12,3 +12,16 @@
   to = "/landing.html"
   status = 200
   force = true
+
+# --- Security headers (applied to every response) ---
+# Safe, non-breaking hardening: blocks external framing (clickjacking),
+# MIME-sniffing, referrer leakage, and enforces HTTPS. Camera is left at the
+# browser default ("self") so the photo-proof feature still works.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=63072000"
+    Permissions-Policy = "geolocation=(), microphone=(), browsing-topics=()"
