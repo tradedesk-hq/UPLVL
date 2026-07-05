@@ -66,10 +66,14 @@ create policy "friendships_delete_mine" on public.friendships
   for delete to authenticated using (auth.uid() = user_a or auth.uid() = user_b);
 
 -- ---------- waitlist: public sign-up form (write-only) ----------
+-- Make sure the optional columns the landing form sends exist (safe if already present).
+alter table public.waitlist add column if not exists first_name text;
+alter table public.waitlist add column if not exists phone text;
 -- Anyone (even logged-out) may add themselves...
 create policy "waitlist_insert_public" on public.waitlist
   for insert to anon, authenticated with check (true);
--- ...but there is deliberately NO select policy, so the email list can't be read back.
+-- ...but there is deliberately NO select/update/delete policy, so the list can't be
+-- read, altered, or wiped through the public key. (This closes the anon-DELETE hole.)
 
 -- ============================================================
 -- Optional: stop unlimited new signups once your own accounts exist.
