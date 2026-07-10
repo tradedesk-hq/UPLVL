@@ -33,6 +33,10 @@ async function initCloud() {
     cloudUser = session ? session.user : null;
     updateSyncUI();
     if (cloudUser) syncOnLogin();
+    // After an OAuth return the URL carries ?code=… — tidy it up once signed in.
+    if (cloudUser && /[?&]code=/.test(location.search)) {
+      try { history.replaceState({}, "", location.pathname); } catch (e) {}
+    }
   });
 
   updateSyncUI();
@@ -259,6 +263,16 @@ async function cloudSignOut() {
   cloudUser = null;
   updateSyncUI();
 }
+async function cloudSignInGoogle() {
+  // Sends the user to Google, then back to this exact page. Supabase finishes
+  // the session automatically on return (detectSessionInUrl), and
+  // onAuthStateChange fires syncOnLogin — same path as email sign-in.
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: location.origin + location.pathname },
+  });
+  return error;
+}
 
 /* ---------- UI ---------- */
 function $(id) { return document.getElementById(id); }
@@ -320,6 +334,15 @@ function wireAccountUI() {
     if (err) { if (msg) msg.textContent = err.message || "Something went wrong."; }
     else { if (msg) msg.textContent = ""; }
   }
+
+  const google = $("acctGoogle");
+  if (google) google.onclick = async () => {
+    const msg = $("acctMsg");
+    if (!cloudConfigured()) { if (msg) msg.textContent = "Cloud sync isn't configured yet."; return; }
+    if (msg) msg.textContent = "Opening Google…";
+    const err = await cloudSignInGoogle();
+    if (err && msg) msg.textContent = err.message || "Something went wrong.";
+  };
 
   if (signin) signin.onclick = () => attempt(cloudSignIn);
   if (signup) signup.onclick = () => attempt(async (e, p) => {

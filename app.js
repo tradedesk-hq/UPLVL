@@ -3059,3 +3059,13 @@ try {
 initOnboarding();
 maybeShowMorningBriefing();
 maybeShowWeeklyRecap();
+
+// ---- Offline support: register the service worker (sw.js) ----
+// Guarded so it's a no-op on file:// (the standalone uplvl.html build) and old browsers.
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function (err) {
+      console.warn("service worker registration failed", err);
+    });
+  });
+}

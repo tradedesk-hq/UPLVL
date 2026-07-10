@@ -1004,3 +1004,42 @@ input[type="date"], input[type="time"] { color-scheme: dark; }
 .invite-actions { display: flex; gap: 8px; }
 .friend-add { display: flex; gap: 8px; margin-bottom: 16px; }
 .friend-add input { flex: 1; min-width: 0; }
+
+/* ---- Google sign-in (account modal) ---- */
+.google-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #fff;
+  color: #1f1f1f;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.15s ease;
+}
+.google-btn:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.google-btn:active { transform: scale(0.985); }
+.google-btn .g-logo { flex: 0 0 auto; }
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 10px;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+}
