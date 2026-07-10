@@ -2995,9 +2995,11 @@ async function renderJournalCanvas(entry) {
   ctx.beginPath(); ctx.moveTo(M, H - 112); ctx.lineTo(W - M, H - 112); ctx.stroke();
   const hist = computeHistory(); const lvl = levelInfo(hist.rp); const rank = rankForRP(hist.rp);
   ctx.fillStyle = "#8A93A2"; ctx.font = '500 26px "JetBrains Mono", monospace';
-  ctx.fillText(`LV ${lvl.level} · ${rank.label.toUpperCase()}`, M, H - 68);
+  const statLine = `LV ${lvl.level} · ${rank.label.toUpperCase()}` + (hist.streak > 0 ? ` · ${hist.streak}-DAY STREAK 🔥` : "");
+  ctx.fillText(statLine, M, H - 68);
+  // the link IS the call to action — survives even when share targets strip captions
   ctx.fillStyle = "#E6B450"; ctx.textAlign = "right"; ctx.font = '700 italic 28px Archivo, sans-serif';
-  ctx.fillText("Leveling up, one day at a time.", W - M, H - 68);
+  ctx.fillText("uplvlapp.com", W - M, H - 68);
   ctx.textAlign = "left";
 }
 
@@ -3012,6 +3014,33 @@ function downloadCardImage() {
     toast("Image saved ✓", "up");
   }, "image/png");
 }
+function shareCaption() {
+  const hist = computeHistory(); const lvl = levelInfo(hist.rp); const rank = rankForRP(hist.rp);
+  const streakBit = hist.streak > 0 ? ` · ${hist.streak}-day streak 🔥` : "";
+  return `From my UPLVL journal — LV ${lvl.level} ${rank.label}${streakBit}. Level up with me → https://uplvlapp.com`;
+}
+async function shareCardImage() {
+  const canvas = document.getElementById("journalCanvas");
+  const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+  if (!blob) { toast("Couldn't make the image"); return; }
+  const file = new File([blob], "uplvl-journal-" + ymd(new Date()) + ".png", { type: "image/png" });
+  const text = shareCaption();
+  // Native share sheet (phones + some desktops): image + caption + link in one go.
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], text, title: "UPLVL journal" });
+      toast("Shared ✓", "up");
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // user closed the share sheet — not an error
+      // fall through to the download path on real failures
+    }
+  }
+  // No native sharing here (most desktop browsers): save the image and put the
+  // caption+link on the clipboard so it's one paste away.
+  downloadCardImage();
+  try { await navigator.clipboard.writeText(text); toast("Caption + link copied — paste into your post ✓", "up"); } catch (_) {}
+}
 function cardToPdf() {
   const data = document.getElementById("journalCanvas").toDataURL("image/png");
   const w = window.open("", "_blank");
@@ -3025,6 +3054,8 @@ function cardToPdf() {
 document.getElementById("cardClose").onclick = closeJournalCard;
 document.getElementById("cardImg").onclick = downloadCardImage;
 document.getElementById("cardPdf").onclick = cardToPdf;
+const cardShareBtn = document.getElementById("cardShare");
+if (cardShareBtn) cardShareBtn.onclick = shareCardImage;
 document.getElementById("cardModal").addEventListener("click", (e) => { if (e.target.id === "cardModal") closeJournalCard(); });
 document.getElementById("journalCard").onclick = () => {
   const entry = ensureEntry(); writeActiveEntry(entry);
