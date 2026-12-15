@@ -3,7 +3,8 @@
    Fallback, production only, while the new RPC is not yet migrated there: the legacy direct insert into `waitlist`
    (email + first name), which is exactly what the current live page does.
    Attribution: ?ref, utm_*, and the referring host are kept first-touch in localStorage and sent with the sign-up.
-   The confirmation shows no link (Bradley, 2026-12-14); each sign-up still gets a referral code stored server-side.
+   Each sign-up gets a referral code stored server-side. The confirmation shows it as one quiet "Copy my invite link" row
+   (Bradley removed the link on 2026-12-14 and asked for it back on 2026-12-15). No reward is promised.
    Email confirmation (Run #021): the RPC queues a confirmation email; ?confirm=<token> calls confirm_waitlist. */
 (function () {
   'use strict';
@@ -107,6 +108,28 @@
     } finally { btn.disabled = false; btn.textContent = label; }
   }
 
+  // ---------- invite link ----------
+  var CODE_RE = /^[A-Za-z0-9_-]{2,32}$/;
+  // Only known in the browser that signed up. An email link opened elsewhere simply shows no row.
+  function savedCode() { try { return (JSON.parse(localStorage.getItem(DONE_KEY) || '{}') || {}).code || ''; } catch (_) { return ''; } }
+  function addInvite(box, code) {
+    if (!CODE_RE.test(code || '')) return;
+    var link = location.origin + '/?ref=' + encodeURIComponent(code);
+    var row = document.createElement('div'); row.className = 'invite';
+    var t = document.createElement('p'); t.className = 'muted'; t.textContent = 'It’s a race, so bring someone worth beating.';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'invite-btn'; b.textContent = navigator.share ? 'Invite a friend' : 'Copy my invite link';
+    var s = document.createElement('p'); s.className = 'fine invite-link'; s.setAttribute('aria-live', 'polite'); s.textContent = link.replace(/^https?:\/\//, '');
+    async function copy() {
+      try { await navigator.clipboard.writeText(link); s.textContent = 'Link copied.'; }
+      catch (_) { s.textContent = link; } // no clipboard here: leave the link on screen to copy by hand
+    }
+    b.addEventListener('click', function () {
+      if (!navigator.share) return copy();
+      navigator.share({ text: 'I just joined the UPLVL waitlist. Race me?', url: link }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); });
+    });
+    row.appendChild(t); row.appendChild(b); row.appendChild(s); box.appendChild(row);
+  }
+
   function showDone(form, first, code, already, confirm) {
     var box = document.createElement('div');
     box.className = 'join card done'; box.setAttribute('role', 'status');
@@ -115,7 +138,7 @@
     p.textContent = confirm === 'confirmed' ? 'Your email is confirmed. We’ll email you when your invite is ready.'
       : (confirm === 'queued' || confirm === 'too_soon') ? 'Check your inbox and tap the link to confirm your email. That locks in your spot.'
       : 'We’ll email you when your invite is ready.';
-    box.appendChild(h); box.appendChild(p);
+    box.appendChild(h); box.appendChild(p); addInvite(box, code);
     form.replaceWith(box);
     forms.forEach(function (f) { if (f !== form && f.isConnected) { var note = f.querySelector('.fine'); if (note) note.textContent = 'You’re already on the list.'; } });
   }
@@ -124,11 +147,11 @@
   var token = (q.get('confirm') || '').toLowerCase();
   if (/^[0-9a-f]{48}$/.test(token)) {
     try { q.delete('confirm'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (_) {}
-    var msg = function (title, body) {
+    var msg = function (title, body, ok) {
       var target = forms[0]; if (!target || !target.isConnected) return;
       var box = document.createElement('div'); box.className = 'join card done'; box.setAttribute('role', 'status');
       var h = document.createElement('h3'); h.textContent = title; var p = document.createElement('p'); p.className = 'muted'; p.textContent = body;
-      box.appendChild(h); box.appendChild(p); target.replaceWith(box);
+      box.appendChild(h); box.appendChild(p); if (ok) addInvite(box, savedCode()); target.replaceWith(box);
     };
     if (!BASE) { msg('Confirmation is offline here', 'Open the link from your email on uplvlapp.com.'); }
     else fetch(BASE + '/rest/v1/rpc/confirm_waitlist', {
@@ -136,8 +159,8 @@
       body: JSON.stringify({ p_token: token })
     }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
       var st = j && j.status;
-      if (st === 'ok') msg('Email confirmed.', 'Your spot is locked in. We’ll email you when your invite is ready.');
-      else if (st === 'already') msg('Already confirmed.', 'You’re all set. We’ll email you when your invite is ready.');
+      if (st === 'ok') msg('Email confirmed.', 'Your spot is locked in. We’ll email you when your invite is ready.', true);
+      else if (st === 'already') msg('Already confirmed.', 'You’re all set. We’ll email you when your invite is ready.', true);
       else if (st === 'expired') msg('That link expired.', 'Sign up again with the same email and we’ll send a fresh link.');
       else msg('That link didn’t work.', 'It may be incomplete. Sign up again with the same email and we’ll send a fresh link.');
     }).catch(function () { msg('Couldn’t confirm right now.', 'Check your connection and open the link again.'); });
