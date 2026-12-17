@@ -79,20 +79,31 @@
     throw new Error('insert ' + res.status);
   }
 
+  // Optional Instagram: accepts name, @name or a profile link. '' = left blank, null = not a possible username.
+  function igHandle(v) {
+    v = (v || '').trim(); if (!v) return '';
+    v = v.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '').toLowerCase();
+    return /^[a-z0-9._]{1,30}$/.test(v) ? v : null;
+  }
+
   async function submit(form) {
     var err = form.querySelector('[data-err]'), btn = form.querySelector('.btn');
     var email = (form.email.value || '').trim().toLowerCase();
     var first = (form.first_name.value || '').trim().slice(0, 40);
+    var ig = igHandle(form.instagram && form.instagram.value);
     var laneBtn = form.querySelector('.lane[aria-pressed="true"]');
     err.textContent = '';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { err.textContent = 'Enter a valid email address.'; form.email.focus(); return; }
     if (!laneBtn) { err.textContent = 'Pick what you’re leveling up, so we can invite you to the right crew.'; form.querySelector('.lane').focus(); return; }
+    if (ig === null) { err.textContent = 'That Instagram name doesn’t look right. Fix it or leave it blank.'; form.instagram.focus(); return; }
     if (!BASE) { err.textContent = 'Sign-ups are offline on this preview. Nothing was sent.'; return; }
     btn.disabled = true; var label = btn.textContent; btn.textContent = 'Joining…';
     try {
-      var r = await rpc({ p_email: email, p_first_name: first || null, p_lane: laneBtn.dataset.lane, p_ref: attr.ref || null,
+      var payload = { p_email: email, p_first_name: first || null, p_lane: laneBtn.dataset.lane, p_ref: attr.ref || null,
         p_utm_source: attr.utm_source || null, p_utm_medium: attr.utm_medium || null, p_utm_campaign: attr.utm_campaign || null,
-        p_utm_content: attr.utm_content || null, p_referrer_host: attr.referrer_host || null, p_variant: VARIANT });
+        p_utm_content: attr.utm_content || null, p_referrer_host: attr.referrer_host || null, p_variant: VARIANT };
+      var r = await rpc(ig ? Object.assign({ p_instagram: ig }, payload) : payload);
+      if (ig && r.status === 404) r = await rpc(payload); // database not updated yet: the sign-up still counts, without the Instagram
       var out;
       if (r.status === 200 && r.json && r.json.status === 'ok') out = { status: 'ok', code: r.json.code, already: !!r.json.already, confirm: r.json.confirm || null };
       else if (r.json && r.json.status === 'rate_limited') throw new Error('rate');
