@@ -73,6 +73,7 @@
     .btn { width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: var(--em); color: #04140C; font: 800 17px var(--body); cursor: pointer; box-shadow: 0 10px 30px rgba(25,195,125,.25); }
     .btn[disabled] { opacity: .6; cursor: default; }
     .fine { font-size: 13px; color: var(--muted); }
+    .ig-note { margin: -4px 0 0; }
     .err { color: #FF8A8A; font-size: 14px; min-height: 0; }
     .done { padding: 20px; display: grid; gap: 12px; text-align: center; margin-top: 22px; min-width: 0; }
     .done > * { min-width: 0; }
@@ -203,6 +204,9 @@
               <input id="email-hero" type="email" name="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required />
               <label class="sr" for="name-hero">First name (optional)</label>
               <input id="name-hero" type="text" name="first_name" autocomplete="given-name" placeholder="First name (optional)" maxlength="40" />
+              <label class="sr" for="ig-hero">Instagram (optional)</label>
+              <input id="ig-hero" type="text" name="instagram" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Instagram (optional)" maxlength="80" aria-describedby="ig-note-hero" />
+              <p class="fine ig-note" id="ig-note-hero">Add it if you’re happy for Will from our team to say hi.</p>
             </div>
             <button class="btn" type="submit">Join the waitlist</button>
             <p class="err" role="alert" data-err></p>
@@ -338,6 +342,9 @@
             <input id="email-final" type="email" name="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required />
             <label class="sr" for="name-final">First name (optional)</label>
             <input id="name-final" type="text" name="first_name" autocomplete="given-name" placeholder="First name (optional)" maxlength="40" />
+            <label class="sr" for="ig-final">Instagram (optional)</label>
+            <input id="ig-final" type="text" name="instagram" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Instagram (optional)" maxlength="80" aria-describedby="ig-note-final" />
+            <p class="fine ig-note" id="ig-note-final">Add it if you’re happy for Will from our team to say hi.</p>
           </div>
           <button class="btn" type="submit">Join the waitlist</button>
           <p class="err" role="alert" data-err></p>
@@ -349,7 +356,7 @@
 
   <footer>
     <div class="wrap">
-      <p>We store your email, the lane you pick and how you found us, only to invite you and improve UPLVL. Ask us to delete it any time.</p>
+      <p>We store your email, the lane you pick, how you found us, and your name and Instagram if you add them, only to invite you, talk with you and improve UPLVL. Ask us to delete it any time.</p>
       <p>Already in the beta? <a href="index.html">Open the app</a></p>
       <p>© 2026 UPLVL</p>
     </div>
